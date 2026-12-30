@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Expense &amp; Budget Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">Rs.</span>
+      <span class="brand-name">Expense Tracker</span>
+    </div>
+    <nav class="menu" aria-label="Sections">
+      <p class="menu-title">Menu</p>
+      <a href="#sec-budget" class="menu-link">Monthly Budget</a>
+      <a href="#sec-add" class="menu-link">Add Expense</a>
+      <a href="#sec-expenses" class="menu-link">Expenses</a>
+      <a href="#sec-charts" class="menu-link">Spending Charts</a>
+      <a href="#sec-insights" class="menu-link">Insights</a>
+    </nav>
+    <p class="sidebar-note">Currency: LKR (Rs.)<br>Final year project</p>
+  </aside>
+
+  <div class="content">
+  <header class="topbar">
+    <h1>Budget &amp; Expense</h1>
+    <p>Track your spending, set a monthly budget and get smart insights</p>
+  </header>
+
+  <main class="container">
+
+    <p id="storage-warning" class="warning" role="alert" hidden>
+      Warning: your browser could not save the data. It will be lost when you close this page.
+    </p>
+
+    <!-- Monthly budget -->
+    <section class="card" id="sec-budget" aria-labelledby="budget-title">
+      <h2 id="budget-title">Monthly Budget</h2>
+      <form id="budget-form" class="budget-form" novalidate>
+        <div class="field">
+          <label for="month">Month</label>
+          <input type="month" id="month" placeholder="YYYY-MM">
+        </div>
+        <div class="field">
+          <label for="budget-input">Budget for this month (Rs.)</label>
+          <input type="number" id="budget-input" step="0.01" placeholder="e.g. 50000">
+        </div>
+        <button type="submit" class="btn btn-primary">Save Budget</button>
+      </form>
+      <p class="error" id="budget-error"></p>
+
+      <!-- Summary cards -->
+      <div class="summary">
+        <div class="summary-item budget"><span class="summary-label">Budget</span><strong id="budget-amount">Not set</strong></div>
+        <div class="summary-item spent"><span class="summary-label">Total Spent</span><strong id="total-spent">Rs. 0.00</strong></div>
+        <div class="summary-item left"><span class="summary-label">Remaining</span><strong id="remaining">-</strong></div>
+        <div class="summary-item used"><span class="summary-label">% Used</span><strong id="percent-used">-</strong></div>
+      </div>
+
+      <div class="progress" aria-label="Budget used">
+        <div id="progress-bar" class="progress-bar none"></div>
+      </div>
+      <p id="budget-alert" class="budget-alert none" role="status"></p>
+    </section>
+
+    <!-- Add expense form -->
+    <section class="card" id="sec-add" aria-labelledby="form-title">
+      <h2 id="form-title">Add Expense</h2>
+      <form id="expense-form" class="expense-form" novalidate>
+
+        <div class="field">
+          <label for="amount">Amount (Rs.)</label>
+          <input type="number" id="amount" step="0.01" placeholder="e.g. 1500">
+          <p class="error" id="amount-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category"></select>
+          <p class="error" id="category-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="date">Date</label>
+          <input type="date" id="date">
+          <p class="error" id="date-error"></p>
+        </div>
+
+        <div class="field wide">
+          <label for="description">Description (optional, max 100 characters)</label>
+          <input type="text" id="description" maxlength="100" placeholder="e.g. Lunch at office">
+          <p class="error" id="description-error"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary wide">Add Expense</button>
+      </form>
+    </section>
+
+    <!-- Filters -->
+    <section class="card" aria-labelledby="filter-title">
+      <h2 id="filter-title">Filters</h2>
+      <div class="filter-row">
+        <div class="field">
+          <label for="filter-category">Category</label>
+          <select id="filter-category"></select>
+        </div>
+        <div class="field">
+          <label for="filter-month">Month (leave empty for all months)</label>
+          <input type="month" id="filter-month" placeholder="YYYY-MM">
+        </div>
+        <button type="button" id="clear-filters" class="btn btn-secondary">Clear Filters</button>
+      </div>
+    </section>
+
+    <!-- Expense table -->
+    <section class="card" id="sec-expenses" aria-labelledby="table-title">
+      <h2 id="table-title">Expenses</h2>
+      <div class="table-top">
+        <p id="filtered-total" class="filtered-total"></p>
+        <button type="button" id="export-csv" class="btn btn-secondary">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th class="num">Amount (Rs.)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="expense-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-message" class="empty">No expenses yet. Add your first one above.</p>
+    </section>
+
+    <!-- Charts (follow the filters) -->
+    <section class="card" id="sec-charts" aria-labelledby="chart-title">
+      <h2 id="chart-title">Spending Charts</h2>
+      <p id="chart-message" class="empty"></p>
+      <div id="chart-area" class="chart-area">
+        <div class="chart-box">
+          <h3>By category</h3>
+          <canvas id="category-chart"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>By month</h3>
+          <canvas id="month-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Insights (needs the backend) -->
+    <section class="card" id="sec-insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+      <p>Get a forecast, unusual expenses and tips for the month chosen in <strong>Monthly Budget</strong>.
+         This part needs the backend to be running.</p>
+      <button type="button" id="get-insights" class="btn btn-primary">Get Insights</button>
+
+      <p id="insights-status" class="insights-status" role="status" hidden></p>
+      <p id="insights-outdated" class="insights-status info" hidden>
+        Your data changed after these insights were made. Press Get Insights again to update them.
+      </p>
+
+      <div id="insights-results" hidden>
+        <h3 id="insights-month"></h3>
+
+        <div class="forecast-card">
+          <span class="summary-label">Predicted spending by month end</span>
+          <strong id="forecast-amount" class="forecast-amount"></strong>
+          <p id="forecast-verdict" class="verdict"></p>
+          <p id="forecast-days" class="small-text"></p>
+          <p id="forecast-method" class="small-text"></p>
+        </div>
+
+        <div id="shares-box" class="insight-block">
+          <h3>Where your money goes</h3>
+          <canvas id="shares-chart"></canvas>
+        </div>
+
+        <div class="insight-block">
+          <h3>High-spending categories</h3>
+          <p id="high-categories"></p>
+        </div>
+
+        <div class="insight-block">
+          <h3>Unusual expenses</h3>
+          <ul id="anomaly-list"></ul>
+        </div>
+
+        <div class="insight-block">
+          <h3>Recommendations</h3>
+          <ul id="recommendation-list"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
